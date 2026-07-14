@@ -5,17 +5,17 @@
   "functions": {
     "backend/config/wsgi.py": {
       "maxDuration": 30,
-      "excludeFiles": "{backend/tests/**,frontend/**,.playwright-cli/**,.pytest_cache/**,.mypy_cache/**,.ruff_cache/**,**/__pycache__/**,**/*.pyc,*.md,requirements-dev.txt}"
+      "excludeFiles": "{backend/tests/**,frontend/src/**,frontend/coverage/**,.playwright-cli/**,.pytest_cache/**,.mypy_cache/**,.ruff_cache/**,**/__pycache__/**,**/*.pyc,*.md,requirements-dev.txt}"
     }
   },
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "/index?path=:path"
+      "destination": "/index?api_path=:path"
     },
     {
       "source": "/:path*",
-      "destination": "/index.html"
+      "destination": "/index?frontend_path=:path"
     }
   ]
 }

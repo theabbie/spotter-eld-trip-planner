@@ -1,7 +1,9 @@
 from io import BytesIO
 from typing import Any
+from unittest.mock import Mock
 
-from config.wsgi import application
+import pytest
+from config import wsgi
 
 
 def test_vercel_wsgi_entrypoint_forwards_api_path() -> None:
@@ -19,7 +21,7 @@ def test_vercel_wsgi_entrypoint_forwards_api_path() -> None:
     environ: dict[str, Any] = {
         "REQUEST_METHOD": "GET",
         "PATH_INFO": "/api/index",
-        "QUERY_STRING": "path=health",
+        "QUERY_STRING": "api_path=health",
         "SERVER_NAME": "testserver",
         "SERVER_PORT": "80",
         "SERVER_PROTOCOL": "HTTP/1.1",
@@ -32,8 +34,40 @@ def test_vercel_wsgi_entrypoint_forwards_api_path() -> None:
         "wsgi.run_once": False,
     }
 
-    body = b"".join(application(environ, start_response))
+    body = b"".join(wsgi.application(environ, start_response))
 
     assert status == ["200 OK"]
     assert ("Content-Type", "application/json; charset=utf-8") in headers[0]
     assert body == b'{"status": "ok"}'
+
+
+@pytest.mark.parametrize(
+    ("query_string", "expected_path"),
+    [
+        ("frontend_path=", "/"),
+        ("frontend_path=assets%2Fapp.js", "/assets/app.js"),
+    ],
+)
+def test_vercel_wsgi_entrypoint_forwards_frontend_path(
+    monkeypatch: pytest.MonkeyPatch,
+    query_string: str,
+    expected_path: str,
+) -> None:
+    captured: list[dict[str, Any]] = []
+
+    def capture(environ: dict[str, Any], start_response: Mock) -> list[bytes]:
+        captured.append(environ)
+        return []
+
+    downstream = Mock(side_effect=capture)
+    monkeypatch.setattr(wsgi, "django_application", downstream)
+
+    list(
+        wsgi.application(
+            {"PATH_INFO": "/index", "QUERY_STRING": query_string},
+            Mock(),
+        )
+    )
+
+    assert captured[0]["PATH_INFO"] == expected_path
+    assert captured[0]["QUERY_STRING"] == ""

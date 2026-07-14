@@ -4,13 +4,13 @@ A full-stack route and hours-of-service planner for the Spotter full-stack devel
 
 ## Status
 
-The complete application is implemented and verified: typed planning API, responsive route form, interactive map, duty-aware itinerary, multi-day ELD sheets, and one-page-per-log print output. Automated backend and frontend gates pass. The mixed Vite and Django Vercel production bundle builds successfully with the current CLI; only the single production deployment and hosted verification remain.
+The complete application is implemented and verified: typed planning API, responsive route form, interactive map, duty-aware itinerary, multi-day ELD sheets, and one-page-per-log print output. Automated backend and frontend gates pass. The mixed Vite and Django Vercel production bundle builds and runs successfully with the current CLI; production publication and hosted verification remain.
 
 ## Stack
 
 - Python 3.14 and Django 6.0
 - Django Ninja and Pydantic for the typed JSON boundary
-- HTTPX for bounded external map requests
+- HTTPX for bounded external map requests and WhiteNoise for bundled static delivery
 - React 19, TypeScript 6, and Vite 8
 - Tailwind CSS 4 and shadcn/ui using Radix primitives
 - pytest, pytest-django, coverage, mypy, and Ruff
@@ -70,7 +70,7 @@ Run all backend gates:
 .venv/bin/pytest
 ```
 
-The backend suite currently contains 22 tests and enforces at least 90% branch-aware coverage. It covers route-service parsing and failures, input validation, API responses, 8-hour breaks, 11-hour driving limits, 14-hour windows, 10-hour rests, the 70-hour cycle, 34-hour restarts, fuel stops, multi-day logs, 15-minute rounding, 24-hour log totals, and the Vercel WSGI rewrite.
+The backend suite currently contains 24 tests and enforces at least 90% branch-aware coverage. It covers route-service parsing and failures, input validation, API responses, 8-hour breaks, 11-hour driving limits, 14-hour windows, 10-hour rests, the 70-hour cycle, 34-hour restarts, fuel stops, multi-day logs, 15-minute rounding, 24-hour log totals, and the Vercel API, SPA, and asset rewrites.
 
 Run the current frontend gates:
 
@@ -140,7 +140,7 @@ The planner is stateless and does not need a database, making local behavior and
 
 ## Vercel packaging
 
-`vercel.json` builds `frontend/dist`, serves its generated assets from the filesystem, rewrites `/api/*` to the auto-detected Django function, and falls back to `index.html` for frontend routes. `backend/config/wsgi.py` restores the original Django API path after the serverless rewrite. The function runs on Python 3.14 with a 30-second ceiling.
+`vercel.json` builds `frontend/dist` and routes both the SPA and `/api/*` through the auto-detected Django function. WhiteNoise serves the immutable frontend bundle without a separate process, and `backend/config/wsgi.py` restores the original API or frontend path after the serverless rewrite. The function runs on Python 3.14 with a 30-second ceiling.
 
 The current Vercel CLI requires `uv` for Python builds. It is pinned in `requirements-dev.txt`, installed only in `.venv`, and kept out of production dependencies. After setup, reproduce the exact production bundle without deploying:
 
@@ -148,7 +148,7 @@ The current Vercel CLI requires `uv` for Python builds. It is pinned in `require
 PATH="$PWD/.venv/bin:$PATH" npx vercel@latest build --yes
 ```
 
-The build uses `uv.lock` and `npm ci`. `.vercelignore` keeps local research Markdown, tests, coverage reports, caches, and browser artifacts out of cloud uploads, while `excludeFiles` applies the same discipline to the Python function.
+The build uses `uv.lock` and `npm ci`. `.vercelignore` keeps local research Markdown, tests, coverage reports, caches, and browser artifacts out of cloud uploads, while `excludeFiles` removes frontend source and the same development artifacts from the Python function without excluding `frontend/dist`.
 
 ## UI and print behavior
 
@@ -166,7 +166,7 @@ The integrated app has been exercised against the real Nominatim and OSRM servic
 
 ## Delivery
 
-The deployment configuration is locally validated with Vercel CLI 56.1.0 and Python 3.14. The final release step runs the full gate again, publishes the open-source GitHub repository, deploys exactly once through the Vercel CLI, and verifies the hosted application. Recording the requested three-to-five-minute Loom walkthrough remains a human handoff step.
+The deployment configuration is locally validated with Vercel CLI 56.1.0 and Python 3.14. Its exact local runtime returns the SPA, health endpoint, compiled assets, and a real two-day sample plan through the Vercel rewrites. The open-source GitHub repository is published; the remaining release step replaces the failed initial production artifact and verifies the hosted application. Recording the requested three-to-five-minute Loom walkthrough remains a human handoff step.
 
 ## License
 
