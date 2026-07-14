@@ -1,0 +1,13 @@
+*.md
+.coverage
+.mypy_cache
+.playwright-cli
+.pytest_cache
+.ruff_cache
+.venv
+backend/tests
+frontend/coverage
+frontend/src/**/*.test.ts
+frontend/src/**/*.test.tsx
+frontend/src/test
+requirements-dev.txt

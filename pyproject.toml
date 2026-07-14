@@ -11,7 +11,7 @@ dependencies = [
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
-pythonpath = ["backend"]
+pythonpath = [".", "backend"]
 testpaths = ["backend/tests"]
 addopts = "--strict-markers --strict-config --cov=backend/trips --cov-report=term-missing --cov-fail-under=90"
 
