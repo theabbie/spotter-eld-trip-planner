@@ -4,7 +4,12 @@ A full-stack route and hours-of-service planner for the Spotter full-stack devel
 
 ## Status
 
-The complete application is implemented and verified: typed planning API, responsive route form, interactive map, duty-aware itinerary, multi-day ELD sheets, and one-page-per-log print output. Automated backend and frontend gates pass. The mixed Vite and Django Vercel production bundle builds and runs successfully with the current CLI; production publication and hosted verification remain.
+The complete application is implemented, published, and verified: typed planning API, responsive route form, interactive map, duty-aware itinerary, multi-day ELD sheets, and one-page-per-log print output. Automated backend and frontend gates pass, and the hosted production flow has been accepted in desktop and mobile Chromium.
+
+- Live application: [spotter-assignment-steel.vercel.app](https://spotter-assignment-steel.vercel.app)
+- Source repository: [github.com/theabbie/spotter-eld-trip-planner](https://github.com/theabbie/spotter-eld-trip-planner)
+
+[![Spotter ELD Trip Planner showing the route form and compliance-focused hero](docs/screenshots/spotter-eld-hero-homepage.png)](https://spotter-assignment-steel.vercel.app)
 
 ## Stack
 
@@ -125,6 +130,8 @@ The four required trip inputs stay minimal. Log headers use clearly identifiable
 
 The backend uses OpenStreetMap Nominatim for geocoding and the public OSRM routing service for road distance, duration, and route geometry. Requests have a 15-second timeout, geocoding is rate-spaced, errors return a stable typed response, and the UI will include required OpenStreetMap attribution. These public endpoints are appropriate for assessment traffic; a production fleet system should use contracted providers with service guarantees.
 
+![Completed compliant trip with route map, summary metrics, and duty-aware itinerary](docs/screenshots/spotter-route-plan.png)
+
 ## Architecture
 
 - `backend/trips/maps.py` isolates external geocoding and routing.
@@ -145,7 +152,7 @@ The planner is stateless and does not need a database, making local behavior and
 The current Vercel CLI requires `uv` for Python builds. It is pinned in `requirements-dev.txt`, installed only in `.venv`, and kept out of production dependencies. After setup, reproduce the exact production bundle without deploying:
 
 ```bash
-PATH="$PWD/.venv/bin:$PATH" npx vercel@latest build --yes
+PATH="$PWD/.venv/bin:$PATH" npx vercel@latest build --prod --yes
 ```
 
 The build uses `uv.lock` and `npm ci`. `.vercelignore` keeps local research Markdown, tests, coverage reports, caches, and browser artifacts out of cloud uploads, while `excludeFiles` removes frontend source and the same development artifacts from the Python function without excluding `frontend/dist`.
@@ -156,17 +163,19 @@ The interface uses a responsive zinc/slate visual system, keyboard-addressable f
 
 Every calendar day renders as a complete 24-hour graph with 15-minute grid lines, four duty rows, status-change marks, remarks, header data, daily mileage, and totals that equal 24 hours. Print media removes the application shell and produces one US Letter landscape page per log sheet. Intermediate HOS stops are labeled with their route mileage and destination instead of claiming an unverified city; their exact coordinates appear on the map.
 
+![Generated daily ELD log with driver details, duty graph, remarks, and 24-hour totals](docs/screenshots/spotter-eld-log.png)
+
 ## Privacy and security
 
 Trip inputs are sent only to the Django API and the configured public geocoding and routing providers. No trip data is persisted. `.env`, local databases, virtual environments, build output, test artifacts, and Vercel metadata are ignored. All non-README Markdown source material is also ignored by wildcard as required for this assessment workspace.
 
-## Local acceptance results
+## Acceptance results
 
-The integrated app has been exercised against the real Nominatim and OSRM services in an automated Chromium session at desktop and mobile widths. The run verified successful submission, map rendering, ordered itinerary stops, corrected duty-change locations, exact quarter-hour durations, multi-day tabs, 24-hour totals, zero application console errors, a 9.7 KB simplified route response for the sample trip, and a two-page PDF for two daily logs.
+The integrated app has been exercised locally and on the hosted Vercel release against the real Nominatim and OSRM services in automated Chromium sessions at desktop and mobile widths. The runs verified successful submission, map rendering, ordered itinerary stops, corrected duty-change locations, exact quarter-hour durations, multi-day tabs, 24-hour totals, zero application console errors, a 9.7 KB simplified route response for the sample trip, and a two-page PDF for two daily logs.
 
 ## Delivery
 
-The deployment configuration is locally validated with Vercel CLI 56.1.0 and Python 3.14. Its exact local runtime returns the SPA, health endpoint, compiled assets, and a real two-day sample plan through the Vercel rewrites. The open-source GitHub repository is published; the remaining release step replaces the failed initial production artifact and verifies the hosted application. Recording the requested three-to-five-minute Loom walkthrough remains a human handoff step.
+The deployment configuration is validated with Vercel CLI 56.1.0 and Python 3.14. Its exact local runtime and hosted release return the SPA, health endpoint, compiled assets, and a real two-day sample plan through the Vercel rewrites. The open-source GitHub repository and hosted production application are published. Recording the requested three-to-five-minute Loom walkthrough remains a human handoff step.
 
 ## License
 
