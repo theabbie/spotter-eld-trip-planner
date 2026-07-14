@@ -12,6 +12,7 @@ from trips.planner import (
     coordinate_at_mile,
     date_range,
     event_duration_minutes,
+    location_at_mile,
     merge_events,
     round_to_quarter,
     round_up_quarter_hour,
@@ -52,6 +53,8 @@ def test_short_trip_builds_compliant_schedule_and_complete_log() -> None:
         "on_duty": 2,
     }
     assert plan.daily_logs[0].header.total_miles == 500
+    assert plan.events[0].location == "Current, Test State, United States"
+    assert plan.daily_logs[0].segments[0].location == "Current, Test State, United States"
 
 
 def test_eight_hours_of_driving_triggers_thirty_minute_break() -> None:
@@ -156,6 +159,12 @@ def test_time_and_coordinate_helpers_handle_boundaries() -> None:
     assert round_up_quarter_hour(datetime(2026, 1, 1, 6, 15)).tzinfo == UTC
     assert coordinate_at_mile(route, -10) == route.geometry[0]
     assert coordinate_at_mile(route, 10000) == route.geometry[-1]
+    assert location_at_mile(route, 0) == route.locations[0].locality
+    assert location_at_mile(route, 100) == route.locations[1].locality
+    assert location_at_mile(route, 500) == route.locations[2].locality
+    assert (
+        location_at_mile(route, 250) == "Route mile 250 toward Drop-off, Test State, United States"
+    )
     assert date_range(DEPARTURE.date(), (DEPARTURE + timedelta(days=2)).date()) == [
         DEPARTURE.date(),
         (DEPARTURE + timedelta(days=1)).date(),

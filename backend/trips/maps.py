@@ -52,7 +52,7 @@ class MapClient:
     ) -> None:
         user_agent = os.getenv(
             "MAP_USER_AGENT",
-            "spotter-eld-trip-planner/1.0 contact@example.com",
+            "spotter-eld-trip-planner/1.0 (https://github.com/theabbie/spotter-eld-trip-planner)",
         )
         self.client = client or httpx.Client(
             timeout=httpx.Timeout(15),
@@ -75,7 +75,7 @@ class MapClient:
         try:
             response = self.client.get(
                 f"{OSRM_URL}/{coordinate_path}",
-                params={"overview": "full", "geometries": "geojson", "steps": "false"},
+                params={"overview": "simplified", "geometries": "geojson", "steps": "false"},
             )
             response.raise_for_status()
             payload = OsrmResponse.model_validate(response.json())

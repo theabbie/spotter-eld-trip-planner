@@ -76,6 +76,7 @@ class Scheduler:
             if available <= 0:
                 self._prepare_to_drive()
                 continue
+            segment_start_mile = task.start_mile + completed_miles
             miles = (
                 remaining_miles
                 if available == remaining_minutes
@@ -85,8 +86,8 @@ class Scheduler:
             self._append_event(
                 status="driving",
                 minutes=available,
-                mile=task.start_mile + completed_miles,
-                location=task.destination,
+                mile=segment_start_mile,
+                location=location_at_mile(self.route, segment_start_mile),
                 annotation=f"Driving toward {task.destination}",
                 miles=miles,
             )
@@ -132,7 +133,7 @@ class Scheduler:
 
     def _rest(self, minutes: int, kind: StopKind, annotation: str) -> None:
         last_mile = sum(event.miles for event in self.events)
-        location = self.events[-1].location if self.events else self.route.locations[0].locality
+        location = location_at_mile(self.route, last_mile)
         coordinate = coordinate_at_mile(self.route, last_mile)
         start = self.now
         self._append_event(
@@ -223,7 +224,7 @@ def build_trip_plan(
         summary=PlanSummary(
             total_distance_miles=round(route.distance_miles, 1),
             estimated_driving_hours=round(route.estimated_driving_minutes / 60, 1),
-            planned_trip_hours=round((scheduler.now - departure).total_seconds() / 3600, 1),
+            planned_trip_hours=round((scheduler.now - departure).total_seconds() / 3600, 2),
             cycle_hours_at_start=request.current_cycle_used,
             on_duty_hours_added=round(on_duty_minutes / 60, 2),
             cycle_hours_at_finish=round(scheduler.cycle_used / 60, 2),
@@ -433,6 +434,18 @@ def coordinate_at_mile(route: RouteData, mile: float) -> Coordinate:
     ratio = min(max(mile / route.distance_miles, 0), 1)
     index = min(round(ratio * (len(route.geometry) - 1)), len(route.geometry) - 1)
     return route.geometry[index]
+
+
+def location_at_mile(route: RouteData, mile: float) -> str:
+    first_leg_miles = route.legs[0].distance_miles
+    if mile <= 0:
+        return route.locations[0].locality
+    if abs(mile - first_leg_miles) < 0.1:
+        return route.locations[1].locality
+    if mile >= route.distance_miles - 0.1:
+        return route.locations[2].locality
+    destination = route.locations[1] if mile < first_leg_miles else route.locations[2]
+    return f"Route mile {mile:.0f} toward {destination.locality}"
 
 
 def round_to_quarter(minutes: float) -> int:

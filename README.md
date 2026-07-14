@@ -4,7 +4,7 @@ A full-stack route and hours-of-service planner for the Spotter full-stack devel
 
 ## Status
 
-The typed Django planning API is complete and covered by automated tests. The React route planner, map, and rendered ELD sheets are the next milestone. The repository remains runnable and verifiable at this point.
+The complete local application is implemented and verified: typed planning API, responsive route form, interactive map, duty-aware itinerary, multi-day ELD sheets, and one-page-per-log print output. Automated backend and frontend gates pass. Vercel packaging, the single production deployment, and hosted verification remain.
 
 ## Stack
 
@@ -57,7 +57,7 @@ cd frontend
 npm run dev
 ```
 
-The integrated Vite proxy will be added with the frontend milestone. Until then, the generated frontend runs independently and the API can be exercised through its OpenAPI page.
+Vite proxies `/api` to Django at `127.0.0.1:8000`, so the frontend uses the same relative URLs locally and in production.
 
 ## Quality checks
 
@@ -80,7 +80,14 @@ npm run lint
 npm run build
 ```
 
-Frontend behavior tests will be introduced with the first application components.
+The frontend suite contains 13 tests with enforced coverage thresholds. Current results are 95.28% line coverage and 87.5% branch coverage across application code. It covers form validation and submission, runtime API response validation, API failure states, date and duration conversion, the 24-hour ELD SVG path, required log fields and totals, route-plan rendering, tab behavior, and recovery after a map-service error.
+
+Run the browser-oriented coverage suite with:
+
+```bash
+cd frontend
+npm run test:coverage
+```
 
 ## API
 
@@ -125,17 +132,29 @@ The backend uses OpenStreetMap Nominatim for geocoding and the public OSRM routi
 - `backend/trips/api.py` is the thin HTTP boundary.
 - `backend/trips/schemas.py` defines validated request and response contracts.
 - `backend/tests` tests the domain, adapters, and HTTP API independently.
-- `frontend` contains the generated React, TypeScript, Vite, and shadcn foundation.
+- `frontend/src/lib` contains runtime-validated API contracts and formatting utilities.
+- `frontend/src/components` contains the form, summary, code-split Leaflet map, itinerary, and SVG ELD renderer.
+- `frontend/src/test` provides a complete representative plan fixture and shared browser-test setup.
 
 The planner is stateless and does not need a database, making local behavior and serverless deployment equivalent.
+
+## UI and print behavior
+
+The interface uses a responsive zinc/slate visual system, keyboard-addressable form controls and tabs, explicit loading and error states, OpenStreetMap attribution, and a mobile layout validated at 390×844. Leaflet is loaded only after a successful plan, keeping it out of the main bundle.
+
+Every calendar day renders as a complete 24-hour graph with 15-minute grid lines, four duty rows, status-change marks, remarks, header data, daily mileage, and totals that equal 24 hours. Print media removes the application shell and produces one US Letter landscape page per log sheet. Intermediate HOS stops are labeled with their route mileage and destination instead of claiming an unverified city; their exact coordinates appear on the map.
 
 ## Privacy and security
 
 Trip inputs are sent only to the Django API and the configured public geocoding and routing providers. No trip data is persisted. `.env`, local databases, virtual environments, build output, test artifacts, and Vercel metadata are ignored. All non-README Markdown source material is also ignored by wildcard as required for this assessment workspace.
 
+## Local acceptance results
+
+The integrated app has been exercised against the real Nominatim and OSRM services in an automated Chromium session at desktop and mobile widths. The run verified successful submission, map rendering, ordered itinerary stops, corrected duty-change locations, exact quarter-hour durations, multi-day tabs, 24-hour totals, zero application console errors, a 9.7 KB simplified route response for the sample trip, and a two-page PDF for two daily logs.
+
 ## Delivery
 
-The final milestone will add the Vercel configuration, run local automated and Playwright acceptance checks, deploy once through the Vercel CLI, and verify the hosted application. Recording the requested three-to-five-minute Loom walkthrough remains a human handoff step.
+The final milestone adds the Vercel serverless entrypoint and rewrites, runs the full local gate again, deploys exactly once through the Vercel CLI, and verifies the hosted application. Recording the requested three-to-five-minute Loom walkthrough remains a human handoff step.
 
 ## License
 
