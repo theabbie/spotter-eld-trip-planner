@@ -1,0 +1,4 @@
+Django==6.0.7
+django-ninja==1.6.2
+httpx==0.28.1
+pydantic==2.13.4

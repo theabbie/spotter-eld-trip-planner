@@ -1,0 +1,42 @@
+[project]
+name = "spotter-eld-trip-planner"
+version = "0.1.0"
+requires-python = "==3.14.*"
+dependencies = [
+  "Django==6.0.7",
+  "django-ninja==1.6.2",
+  "httpx==0.28.1",
+  "pydantic==2.13.4",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+pythonpath = ["backend"]
+testpaths = ["backend/tests"]
+addopts = "--strict-markers --strict-config --cov=backend/trips --cov-report=term-missing --cov-fail-under=90"
+
+[tool.coverage.run]
+branch = true
+
+[tool.coverage.report]
+exclude_also = ["if TYPE_CHECKING:"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "ANN"]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/tests/*" = ["ANN"]
+"backend/manage.py" = ["ANN"]
+
+[tool.mypy]
+python_version = "3.14"
+plugins = ["mypy_django_plugin.main", "pydantic.mypy"]
+strict = true
+mypy_path = "backend"
+
+[tool.django-stubs]
+django_settings_module = "config.settings"
